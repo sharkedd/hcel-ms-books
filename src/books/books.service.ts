@@ -1,26 +1,36 @@
 import { Injectable } from '@nestjs/common';
-import { CreateBookDto } from './dto/create-book.dto';
-import { UpdateBookDto } from './dto/update-book.dto';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
+import { Book, BookDocument } from './schemas/book.schema';
+import { RpcException } from '@nestjs/microservices';
 
 @Injectable()
-export class BooksService {
-  create(createBookDto: CreateBookDto) {
-    return 'This action adds a new book';
+export class BookService {
+  constructor(
+    @InjectModel(Book.name)
+    private readonly bookModel: Model<BookDocument>,
+  ) {}
+
+  create(dto: { title: string; createdBy: string }) {
+    return this.bookModel.create({
+      title: dto.title,
+      createdBy: new Types.ObjectId(dto.createdBy),
+    });
+  }
+
+  updateContentId(bookId: string, contentId: string) {
+    return this.bookModel.findByIdAndUpdate(
+      bookId,
+      { contentId: new Types.ObjectId(contentId) },
+      { new: true },
+    );
+  }
+
+  findById(id: string) {
+    return this.bookModel.findById(id).lean();
   }
 
   findAll() {
-    return `This action returns all books`;
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} book`;
-  }
-
-  update(id: number, updateBookDto: UpdateBookDto) {
-    return `This action updates a #${id} book`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} book`;
+    return this.bookModel.find().exec();
   }
 }
