@@ -44,14 +44,14 @@ export class BookController {
 
   @MessagePattern({ cmd: 'books-get-all' })
   async getAllBooks() {
-    console.log('books.getAll called');
+    console.log('Obteniendo todos los libros');
     return this.bookService.findAll();
   }
 
   // 3️⃣ Obtener SOLO metadata
   @MessagePattern({ cmd: 'books-get-by-id' })
   getBook(@Payload() bookId: string) {
-    console.log('books.getById called with bookId:', bookId);
+    console.log('Obteniendo metadata del libro con ID:', bookId);
     return this.bookService.findById(bookId);
   }
 
